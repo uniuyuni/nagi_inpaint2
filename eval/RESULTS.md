@@ -1403,3 +1403,26 @@ libomp が二重に載る / Pillow 13.0.0 が Python 3.15 の遅延 import 前�
 **画質の一瞥 (1 件だけ、判定ではない)**: case 24 では LaMa と YOEO が欄干を
 きれいに繋いだのに対し、Qwen は 1024² で桟が途切れてぶら下がり、512² では
 対象の輪郭に沿った明るい残像が出た。**n=1 なので結論ではない。**
+
+## ディスクの整理 2 (2026-12-04、ユーザ判断)
+
+製品は完成し ShadeWave に組み込み済み。不要物を **`../nagi_inpaint2_unused_20261204/`** に
+同じ相対パスのまま移した (43GB。まだ削除していない。すべて .gitignore 対象なので追跡ファイルは無変更)。
+
+| 移したもの | 容量 | 理由 |
+|---|---|---|
+| `shards/` 残り 30 本 | 29GB | 旧ベンチ (`benchmark` / `bench_use` / `bench_person`) 専用。現行の `bench_removal.npz` は依存しない |
+| `cache/` の旧ベンチ定義 7 件と `shards_kept.txt` | 小 | 上と同じ |
+| `models/rorem` `smarteraser` `clip-vit-large-patch14` `realesrgan` | 12GB | 比較して不採用。RORem の出力は `cache/core_out/` に残る |
+| `models/sd15-inpaint` の fp16 重み 4 件と `.cache` | 0.8GB | `assets.py` に無い重複 |
+| `checkpoints/` | 0.7GB | 学習実験。学習は Phase 0b で反証済み |
+| `cache/bench_removal_1024.npz` | 0.3GB | 視野4倍は盲検で不採用 |
+| `out/` の画像、`logs/`、`train/` (pyc のみ)、`.pytest_cache` | 0.2GB | 結論は本ファイルに記録済み |
+
+**残したもの**: `out/*/votes.txt` `key.json` `scores.json` `rows.json` (人手判定の生記録。再取得不能)、
+`cache/bench_removal.npz` と `cache/core_out/` (今後の比較の基準)、データ再生成用の `cache/*.jsonl`、`external/`、`probes/`。
+
+**移した後に動かなくなるもの** (戻すか取り直せば動く):
+`eval/lama_baseline.py` `eval/hdr_test.py` (shards)、`eval/ab_context.py` (1024 ベンチ)、
+`eval/ab3.py` の SmartEraser・`eval/ab_cores.py` の RORem 再計算、`pipeline` の Real-ESRGAN 経路、`data/masks_dict.py` の再生成。
+製品経路は影響なし: `fetch --check` 14/14、`pytest` 58 件通過 (移動後に確認)。
