@@ -64,30 +64,13 @@ transformers = ">=4.44,<6"
 accelerate = "*"
 huggingface_hub = "*"
 
-# --- libraw_enhanced は external/ にベンダリングしてある -----------------------
-# ShadeWave/external/libraw_enhanced (commit 3bb0eb1) からの単純コピー。
-# LibRaw 本体も third_party/libraw-install に同梱しているため、
-# ShadeWave にも Homebrew にも /usr/local にも依存しない。
-#
-# pip install はしない。ビルド済みの _core.cpython-311-darwin.so をそのまま使い、
-# PYTHONPATH で読ませる。editable install は .so をソースツリー内に作り直すため、
-# ビルド環境が変わると壊れる。
-#
-# .so の @rpath は以下の順で解決される (いずれもコピー先で成立する相対パス):
-#   @loader_path/../third_party/libraw-install/lib  -> 同梱 LibRaw
-#   @loader_path/../../../.pixi/envs/default/lib    -> 本 env の libomp / libc++
-#
-# Metal シェーダは cwd 相対で探索されるため、リポジトリ直下の `metal` シンボリックリンク
-# (-> external/libraw_enhanced/core/metal) が必須。
-# 無いと黙って CPU にフォールバックし 2.3倍遅くなる (§10.1)。
-
-[tool.pixi.activation.env]
-PYTHONPATH = "$PIXI_PROJECT_ROOT/external/libraw_enhanced"
+# --- libraw_enhanced (2026-12-23 に外した) -----------------------------------
+# 以前は external/libraw_enhanced にベンダリングし PYTHONPATH で読ませていた。
+# 使うのは data/ のベンチ作成スクリプト (RAW を読む) だけで、製品経路とテストは使わない。
+# 戻し方は STATUS.md「ディスクの整理 3」。
 
 [tool.pixi.tasks]
 check-mps = "python -c \"import torch; print('torch', torch.__version__, 'mps', torch.backends.mps.is_available())\""
-check-lre = "python -c \"import libraw_enhanced as l; print('libraw_enhanced', l.__file__)\""
-check-metal = "test -d metal && echo \"metal -> $(readlink metal)\" && ls metal/*.metal | wc -l"
 probe-fft = "python -u probes/p1_mps_fft.py"
 probe-gather = "python -u probes/p2_mps_gather.py"
 probe-costvolume = "python -u probes/p2b_costvolume.py"

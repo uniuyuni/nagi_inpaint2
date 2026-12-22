@@ -1974,7 +1974,7 @@ packages:
 - pypi: ./
   name: nagi-inpaint2
   version: 0.2.0
-  sha256: f5484bb83b9b98f5ef86dafd7d260c0c67e2fb9dc2da40897cd4e9ddbba2faca
+  sha256: ec2a5e36c1af06e8bf308b10b038f15b46a32f50a2608a63cc2a373c42ace315
   requires_dist:
   - numpy>=1.24
   - scipy>=1.11
